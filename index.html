@@ -108,14 +108,14 @@ h1{font:700 clamp(32px,5vw,46px)/1.1 Outfit,Inter,sans-serif;margin:0}
 <main>
 <header class="hero"><div class="in">
   <div class="crumb"><button id="open" aria-label="Menüyü aç"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><span>Çalışma Alanım</span><span aria-hidden="true">›</span><b>Log</b></div>
-  <div class="head"><div class="ttl"><div class="eb">EMAY YÖNETİM SİSTEMİ</div><h1>Log</h1><p class="lead">Konuşulanlar, yapılanlar ve görevlerin tek yerde.</p></div><span id="clock"></span></div>
+  <div class="head"><div class="ttl"><div class="eb">EMAY YÖNETİM SİSTEMİ</div><h1>Log</h1><p class="lead">Konuşulanlar, yapılanlar ve görevlerin tek yerde.</p></div><div class="sy"><span id="clock"></span><button id="sync" title="E-Tablo bağlantısı">Bağlanıyor…</button></div></div>
   <div id="sum" role="group" aria-label="Özet"></div>
 </div></header>
 <div class="page">
   <section class="card">
     <div class="ph"><h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h13v18H6zM6 3v18M3 8h4M3 12h4M3 16h4M10 8h6M10 12h6"/></svg>Yeni kayıt</h2></div>
     <form id="form">
-    <textarea id="text" rows="2" aria-label="Yeni kayıt" placeholder="Ne konuşuldu, ne yapıldı, ne yapacaksın?"></textarea>
+    <textarea id="text" maxlength="15000" rows="2" aria-label="Yeni kayıt" placeholder="Ne konuşuldu, ne yapıldı, ne yapacaksın?"></textarea>
     <div class="row" id="cTur" role="group" aria-label="Tür"><b>Tür</b></div>
     <div class="row" id="cNot" role="group" aria-label="Not türü" hidden><b>Not</b></div>
     <div class="row" id="cKonu" role="group" aria-label="Konu"><b>Konu</b></div>
@@ -136,7 +136,11 @@ h1{font:700 clamp(32px,5vw,46px)/1.1 Outfit,Inter,sans-serif;margin:0}
 @media(max-width:620px){.filt{grid-template-columns:1fr 1fr}.filt :first-child{grid-column:1/-1}}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
 .acts button{font-size:14px;padding:6px 12px}
-#where{margin:0;font-size:14px;color:var(--mut)}
+#where{margin:0;font-size:14px;color:var(--redt);font-weight:500}
+.sy{display:grid;gap:8px;justify-items:end}#sync{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25);color:#fff;font-size:14px;padding:6px 14px;display:flex;align-items:center;gap:8px}
+#sync::before{content:"";width:9px;height:9px;border-radius:50%;background:#4cc985}#sync.busy::before{background:#ffb020}#sync.bad::before{background:#ff6b63}
+@media(max-width:600px){.sy{justify-items:start}}
+#bMsg{margin:0;color:var(--mut);overflow-wrap:anywhere}
 #msg{color:var(--mut);margin:0}
 #more{margin:16px 18px}
 .scroll{overflow-x:auto;border-top:1px solid var(--line);border-radius:0 0 8px 8px}
@@ -190,7 +194,7 @@ dialog h3{margin:18px 0 6px;font-size:16px}
       <button id="clear" hidden>Süzmeyi temizle</button>
     </div>
     <section id="alert" hidden aria-live="polite"></section>
-    <p id="where">Kayıtlar yalnızca bu tarayıcıda saklanır. Ara sıra yedek al.</p>
+    <p id="where" hidden></p>
     <p id="msg" role="status">Kayıtlar yükleniyor…</p>
   </div>
   <div id="list"></div>
@@ -202,8 +206,8 @@ dialog h3{margin:18px 0 6px;font-size:16px}
 <dialog id="dEdit" aria-labelledby="eT">
   <h2 id="eT">Kaydı düzenle</h2><p id="eWhen" style="margin:-8px 0 12px;color:var(--mut)"></p>
   <form class="f" id="eForm">
-    <label>Açıklama<textarea id="eText" rows="3" required></textarea></label>
-    <label>Not<textarea id="eNot" rows="2"></textarea></label>
+    <label>Açıklama<textarea id="eText" maxlength="15000" rows="3" required></textarea></label>
+    <label>Not<textarea id="eNot" maxlength="10000" rows="2"></textarea></label>
     <div class="two">
       <label>Tür<select id="eTur"></select></label>
       <label>Konu<select id="eKonu"></select></label>
@@ -228,23 +232,109 @@ dialog h3{margin:18px 0 6px;font-size:16px}
   <form class="add k" id="kForm"><input id="kAd" placeholder="Yeni konu" aria-label="Yeni konu" maxlength="40" required><button class="go">Ekle</button></form>
   <div class="row" style="margin-top:18px"><button id="lClose">Kapat</button></div>
 </dialog>
+<dialog id="dBag" aria-labelledby="bT">
+  <h2 id="bT">E-Tablo bağlantısı</h2>
+  <form class="f" id="bForm">
+    <label>Web app adresi<input id="bUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" required></label>
+    <label>Log şifren<input id="bSifre" type="password" autocomplete="current-password" required></label>
+    <p id="bMsg" role="status"></p>
+    <div class="row"><button class="go" id="bGo">Bağlan</button><button type="button" id="bKapat">Kapat</button><button type="button" id="bLink" hidden>Telefon için bağlantıyı kopyala</button></div>
+  </form>
+</dialog>
 <div id="toast" role="status" hidden><span></span><button hidden>Geri al</button></div>
 
 <script>
 {
-// Kayıtlar bu tarayıcının localStorage alanında tutulur.
-const KEY="emay-log-v1",COLS=["log","kisiler","konular"];
+// Kayıtlar önce bu cihaza yazılır, sonra E-Tablo'ya gönderilir. Bağlantı yoksa sırada bekler.
+const KEY="emay-log-v2",ESKI="emay-log-v1",BAG="emay-log-baglanti",COLS=["log","kisiler","konular"];
 const START={log:{},kisiler:{},konular:{k1:{ad:"Aylık rapor",sira:1},k2:{ad:"EYS",sira:2},k3:{ad:"UYS",sira:3},k4:{ad:"Diğer",sira:4}}};
-const read=()=>{const t=localStorage.getItem(KEY);return t?{log:{},kisiler:{},konular:{},...JSON.parse(t)}:structuredClone(START)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+function yukle(){
+  const t=localStorage.getItem(KEY);if(t)return JSON.parse(t);
+  const e=localStorage.getItem(ESKI),src=e?{...START,...JSON.parse(e)}:START,s={donem:"",surum:0,base:{log:{},kisiler:{},konular:{}},out:[],son:0};
+  for(const k of COLS)for(const[id,v]of Object.entries(src[k]))s.base[k][id]={r:0,v};
+  return s;
+}
+const sakla=s=>localStorage.setItem(KEY,JSON.stringify(s));
+// Onaylı kayıtlar + henüz gönderilmemiş değişiklikler
+function read(){
+  const s=yukle(),d={};
+  for(const k of COLS){d[k]={};for(const[id,x]of Object.entries(s.base[k]))if(!x.d)d[k][id]=x.v}
+  for(const o of s.out){if(o.t==="sil")delete d[o.k][o.id];else if(o.t==="yaz")d[o.k][o.id]=o.v;else if(d[o.k][o.id])d[o.k][o.id]={...d[o.k][o.id],...o.v}}
+  return d;
+}
 const subs={log:[],kisiler:[],konular:[]};
 const snapOf=(d,k)=>({docs:Object.entries(d[k]).map(([id,v])=>({id,data:()=>v})),metadata:{fromCache:false}});
-const fire=k=>{const d=read();subs[k].forEach(f=>f(snapOf(d,k)))};
-const change=(k,f)=>{const d=read();f(d[k]);localStorage.setItem(KEY,JSON.stringify(d));fire(k)};
+const fire=()=>{const d=read();for(const k of COLS)subs[k].forEach(f=>f(snapOf(d,k)))};
+let gonder=0;
+const ekle=l=>{const s=yukle();s.out.push(...l.map(o=>({no:uid(),...o})));sakla(s);fire();durum();clearTimeout(gonder);gonder=setTimeout(esitle,250)};
 const store={
-  doc:p=>{const[k,id]=p.split("/");return{set:async v=>change(k,c=>c[id]=v),update:async v=>change(k,c=>{if(!c[id])throw Error("yok");c[id]={...c[id],...v}}),delete:async()=>change(k,c=>{delete c[id]})}},
-  collection:k=>({add:v=>store.doc(k+"/"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)).set(v),onSnapshot:(f,err)=>{subs[k].push(f);try{f(snapOf(read(),k))}catch(e){err&&err(e)}}})
+  doc:p=>{const[k,id]=p.split("/");return{
+    set:async v=>ekle([{t:"yaz",k,id,v}]),
+    update:async v=>{const o=read()[k][id];if(!o)throw Error("yok");ekle([{t:"degistir",k,id,v,tum:{...o,...v}}])},
+    delete:async()=>ekle([{t:"sil",k,id}])}},
+  collection:k=>({add:v=>store.doc(k+"/"+uid()).set(v),onSnapshot:(f,err)=>{subs[k].push(f);try{f(snapOf(read(),k))}catch(e){err&&err(e)}}})
 };
-addEventListener("storage",e=>{if(e.key===KEY||e.key===null)COLS.forEach(fire)});
+addEventListener("storage",e=>{if(e.key===KEY||e.key===BAG||e.key===null){fire();durum()}});
+
+const bag=()=>{try{return JSON.parse(localStorage.getItem(BAG))}catch{return null}};
+const adres=u=>{const m=/^https:\/\/script\.google\.com\/(?:a\/(?:macros\/)?[\w.-]+\/)?(?:macros\/)?s\/([\w-]+)\/exec\/?$/.exec(String(u).trim());return m?"https://script.google.com/macros/s/"+m[1]+"/exec":""};
+const HATA={sifre:"Şifre yanlış.",kurulum:"E-Tablo'da kurulum yapılmamış. Log menüsünden \"Kur ve şifre belirle\"yi seç.",bekle:"Çok fazla yanlış deneme oldu. 10 dakika sonra tekrar dene.",yanit:"Adres yanıt vermiyor. Deploy ayarında \"Who has access: Anyone\" seçili mi, kontrol et.",ag:"İnternete ya da E-Tablo'ya ulaşılamıyor.",sunucu:"E-Tablo'da bir hata oluştu, tekrar denenecek."};
+async function sor(b,govde){
+  const kes=new AbortController(),z=setTimeout(()=>kes.abort(),45000);let c;
+  try{c=await(await fetch(b.url,{method:"POST",body:JSON.stringify({sifre:b.sifre,...govde}),signal:kes.signal})).text()}
+  catch{throw{kod:navigator.onLine&&!kes.signal.aborted?"yanit":"ag"}}finally{clearTimeout(z)}
+  let j;try{j=JSON.parse(c)}catch{throw{kod:"yanit"}}
+  if(!j.ok)throw{kod:j.hata||"sunucu"};return j;
+}
+function isle(j,gonderilen){
+  const s=yukle();
+  if(j.tam){
+    const y={log:{},kisiler:{},konular:{}};for(const x of j.degisen)y[x.k][x.id]=x.d?{r:x.r,d:1}:{r:x.r,v:x.v};
+    // Tabloda hiç olmayan yerel kayıtlar kaybolmasın, tabloya gönderilsin
+    const eksik=[];for(const k of COLS)for(const[id,x]of Object.entries(s.base[k]))if(!x.d&&!y[k][id])eksik.push({no:uid(),t:"yaz",k,id,v:x.v});
+    s.base=y;s.out=[...eksik,...s.out];s.donem=j.donem;s.surum=j.surum;
+  }else if(j.donem===s.donem){
+    for(const x of j.degisen){const o=s.base[x.k][x.id];if(!o||x.r>=o.r)s.base[x.k][x.id]=x.d?{r:x.r,d:1}:{r:x.r,v:x.v}}
+    s.surum=Math.max(s.surum,j.surum);
+    const bitti=new Set([...(j.tamam||[]),...(j.red||[])]);s.out=s.out.filter(o=>!bitti.has(o.no));
+    if(j.red&&j.red.length)toast("Çok uzun olan bir kayıt E-Tablo'ya yazılamadı.");
+  }
+  s.son=Date.now();sakla(s);
+  if(j.degisen.length||j.tam||gonderilen)fire();
+}
+let calisiyor=false,sonHata="",tekrar=false;
+async function esitle(){
+  const b=bag();if(!b){durum();return}
+  if(calisiyor){tekrar=true;return}
+  calisiyor=true;durum();
+  try{
+    for(let i=0;i<40;i++){
+      const s=yukle(),l=s.donem?s.out.slice(0,40):[];
+      isle(await sor(b,{donem:s.donem,surum:s.surum,islemler:l}),l.length);sonHata="";
+      if(!yukle().out.length)break;
+      durum();
+    }
+  }catch(e){sonHata=e&&e.kod||"sunucu"}
+  calisiyor=false;durum();
+  if(tekrar){tekrar=false;clearTimeout(gonder);gonder=setTimeout(esitle,sonHata?5000:100)}
+}
+function durum(){
+  const d=document.getElementById("sync"),w=document.getElementById("where");let s;try{s=yukle()}catch{return}
+  const n=s.out.length,b=bag();let t,c="";
+  if(!b){t="Yalnızca bu cihazda";c="bad"}
+  else if(sonHata){t=sonHata==="sifre"?"Şifre yanlış":n?n+" değişiklik gönderilmeyi bekliyor":"E-Tablo'ya ulaşılamıyor";c="bad"}
+  else if(n){t="Kaydediliyor…";c="busy"}
+  else if(!s.son||!s.donem){t="Bağlanıyor…";c="busy"}
+  else t="E-Tablo'ya kaydedildi "+hm(s.son);
+  if(d.textContent!==t)d.textContent=t;d.className=c;
+  w.textContent=!b?"Kayıtlar şu an yalnızca bu tarayıcıda. Diğer cihazlarda da görmek için E-Tablo'ya bağlan.":sonHata?(HATA[sonHata]||HATA.sunucu)+(n?" Yazdıkların bu cihazda duruyor, bağlantı gelince gönderilecek.":""):"";
+  w.hidden=!w.textContent;
+}
+setInterval(()=>{if(document.visibilityState==="visible")esitle()},20000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")esitle()});
+addEventListener("online",esitle);addEventListener("focus",esitle);
+addEventListener("beforeunload",e=>{if(bag()&&yukle().out.length)e.preventDefault()});
 const saveFile=async({filename,data})=>{const u=URL.createObjectURL(data),a=document.createElement("a");a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000)};
 const $=i=>document.getElementById(i);
 const TUR=["Görevim","Hızlı not","Çalışma notu","Konuşuldu","Yapıldı"],DUR=["Yapılacak","Devam ediyor","Bekleniyor","Tamamlandı"],END="Tamamlandı";
@@ -392,8 +482,9 @@ $("rsf").onchange=async()=>{const f=$("rsf").files[0];$("rsf").value="";if(!f)re
   let b;try{b=JSON.parse(await f.text())}catch{}
   const okObj=o=>o&&typeof o==="object"&&!Array.isArray(o);
   if(!b||b.tur!=="log-yedek"||!COLS.every(k=>okObj(b[k])&&Object.values(b[k]).every(okObj))||!Object.values(b.log).every(r=>typeof r.ts==="number"&&typeof r.text==="string")||!Object.values(b.kisiler).every(p=>typeof p.kod==="string"&&typeof p.ad==="string")||!Object.values(b.konular).every(t=>typeof t.ad==="string")){toast("Bu dosya bir Log yedeği değil.");return}
-  const old=localStorage.getItem(KEY),d=read();for(const k of COLS)Object.assign(d[k],b[k]);
-  if(await write(async()=>localStorage.setItem(KEY,JSON.stringify(d)))){COLS.forEach(fire);toast(Object.keys(b.log).length+" kayıt yüklendi.",()=>{old===null?localStorage.removeItem(KEY):localStorage.setItem(KEY,old);COLS.forEach(fire)})}};
+  const d=read(),l=[];for(const k of COLS)for(const[id,v]of Object.entries(b[k]))if(!d[k][id])l.push({t:"yaz",k,id,v});
+  const n=l.filter(o=>o.k==="log").length;
+  if(await write(async()=>ekle(l)))toast(n?n+" kayıt yüklendi.":"Bu yedekteki kayıtlar zaten burada.")};
 addEventListener("claude:export",e=>e.detail.setRows("#list",log.map(flat)));
 
 let lastDay=day(Date.now());
@@ -409,6 +500,18 @@ $("find").onclick=find;
 $("goLog").onclick=e=>{e.preventDefault();app.classList.remove("menu");view="all";keep();draw();scrollTo(0,0);$("text").focus()};
 addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"&&!document.querySelector("dialog[open]")){e.preventDefault();find()}else if(e.key==="Escape"&&app.classList.contains("menu"))menu(false)});
 
+function baglanAc(u){const b=bag();$("bUrl").value=u||b?.url||"";$("bSifre").value="";$("bMsg").textContent=b?"Bu cihaz bağlı. Değiştirmek istersen şifreni yeniden yaz.":"";$("bLink").hidden=!b;if(!$("dBag").open)$("dBag").showModal();($("bUrl").value?$("bSifre"):$("bUrl")).focus()}
+$("sync").onclick=()=>baglanAc();
+$("bKapat").onclick=()=>$("dBag").close();
+$("bForm").onsubmit=async e=>{e.preventDefault();const url=adres($("bUrl").value),sifre=$("bSifre").value.trim(),m=$("bMsg");
+  if(!url){m.textContent="Adres https://script.google.com/ ile başlayıp /exec ile bitmeli.";return}
+  $("bGo").disabled=true;m.textContent="Bağlanıyor… İlk seferde 10 saniye kadar sürebilir.";
+  try{const s=yukle();await sor({url,sifre},{donem:s.donem,surum:s.surum,islemler:[]});localStorage.setItem(BAG,JSON.stringify({url,sifre}));sonHata="";$("bSifre").value="";$("dBag").close();toast("E-Tablo'ya bağlandı.");esitle()}
+  catch(x){m.textContent=HATA[x&&x.kod]||HATA.sunucu}
+  $("bGo").disabled=false};
+$("bLink").onclick=async()=>{const u=bag().url.split("/s/")[1].replace("/exec",""),l=location.href.split("#")[0]+"#bag-"+u;try{await navigator.clipboard.writeText(l);$("bMsg").textContent="Kopyalandı. Bu bağlantıyı telefonunda aç, sonra şifreni yaz. Bağlantının içinde şifren yok."}catch{$("bMsg").textContent=l}};
+const gelen=/^#bag-([\w-]+)$/.exec(location.hash);
+if(gelen){history.replaceState(null,"",location.pathname);if(!bag())baglanAc("https://script.google.com/macros/s/"+gelen[1]+"/exec")}
 const hot=window.claude?.hot;
 hot?.snapshot(()=>({c,text:$("text").value,due:$("due").value,edit:editId?{id:editId,v:editVals()}:null}));
 function start(s){
@@ -417,7 +520,7 @@ function start(s){
 }
 async function boot(){
   const slow=setTimeout(()=>{if(!ready)$("msg").textContent="Kayıtlara henüz ulaşılamıyor. Bağlantı gelince kendiliğinden açılacak."},10000);
-  dl={save:saveFile};$("csv").hidden=false;db=store;
+  dl={save:saveFile};$("csv").hidden=false;db=store;durum();esitle();
   const bad=()=>{clearTimeout(slow);ready=false;$("save").disabled=true;$("msg").hidden=false;$("msg").textContent="Bu tarayıcıda kayıt alanı açılamıyor. Gizli pencere kullanıyorsan normal pencerede aç."};
   const all=s=>s.docs.map(d=>({...d.data(),id:d.id}));
   db.collection("log").onSnapshot(s=>{
